@@ -20,10 +20,9 @@ const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
-// 2. L'état de l'application : le contenu du panier
+
 let panier: LignePanier[] = [];
 
-// 3. Le catalogue
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
   carte.className = "carte";
@@ -87,16 +86,45 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   li.append(retirer);
   return li;
 }
+// Éléments du panier
+const messagePanierVide = trouver<HTMLParagraphElement>(
+  "#message-panier-vide"
+);
 
+const boutonVider = trouver<HTMLButtonElement>(
+  "#vider-panier"
+);
+
+// 6. Afficher le panier
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
+
+  // Message si le panier est vide
+  messagePanierVide.hidden = panier.length !== 0;
+
+  // Désactiver le bouton si le panier est vide
+  boutonVider.disabled = panier.length === 0;
 }
 
-// 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
+// Bouton pour vider le panier
+boutonVider.addEventListener("click", () => {
+  const confirmation = confirm(
+    "Voulez-vous vraiment vider le panier ?"
+  );
+
+  if (confirmation) {
+    panier = [];
+    afficherPanier();
+    afficherCatalogue();
+  }
+});
+
+// 5. Les filtres
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 
+// Affichage initial
 afficherCatalogue();
 afficherPanier();
