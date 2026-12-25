@@ -18,3 +18,54 @@ const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
+
+let panier: LignePanier[] = [];
+
+function creerCarte(produit: Produit): HTMLElement {
+  const carte = document.createElement("article");
+  carte.className = "carte";
+
+  const titre = document.createElement("h3");
+  titre.textContent = produit.nom;
+
+  const prix = document.createElement("p");
+  prix.className = "prix";
+  prix.textContent = formatPrix(produit.prix);
+
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  if (produit.stock === 0) {
+    bouton.textContent = "Épuisé";
+    bouton.disabled = true;
+  } else {
+    bouton.textContent = "Ajouter au panier";
+    bouton.addEventListener("click", () => {
+      panier = ajouterAuPanier(panier, produit);
+      afficherPanier();
+    });
+  }
+
+  carte.append(titre, prix, bouton);
+  return carte;
+}
+
+function produitsAffiches(): Produit[] {
+  const texte = champRecherche.value.trim().toLowerCase();
+  const categorie = filtreCategorie.value;
+  return catalogue.filter((p) => {
+    const bonneCategorie = categorie === "toutes" || p.categorie === categorie;
+    const bonNom = p.nom.toLowerCase().includes(texte);
+    return bonneCategorie && bonNom;
+  });
+}
+
+function afficherCatalogue(): void {
+  const produits = produitsAffiches();
+  if (produits.length === 0) {
+    zoneCatalogue.textContent = "Aucun produit ne correspond à votre recherche.";
+    return;
+  }
+  zoneCatalogue.replaceChildren(...produits.map(creerCarte));
+}
+
+afficherCatalogue();
