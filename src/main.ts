@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier, quantiteDans } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -34,20 +34,38 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
 
+  // [AJOUT ÉTAPE 12] Calcul du stock restant sans modifier produit.stock
+  const dejaDansPanier = quantiteDans(panier, produit.id); // [AJOUT ÉTAPE 12]
+  const reste = produit.stock - dejaDansPanier; // [AJOUT ÉTAPE 12]
+
+  // [AJOUT ÉTAPE 12] Création de la ligne d'information sur le stock
+  const stockInfo = document.createElement("p"); // [AJOUT ÉTAPE 12]
+  stockInfo.className = "stock"; // [AJOUT ÉTAPE 12]
+
   const bouton = document.createElement("button");
   bouton.type = "button";
   if (produit.stock === 0) {
+    stockInfo.textContent = "Rupture de stock"; // [AJOUT ÉTAPE 12]
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
+  } else if (reste <= 0) {
+    // [AJOUT ÉTAPE 12] Cas où tout le stock est déjà dans le panier
+    stockInfo.textContent = "Tout le stock est dans votre panier"; // [AJOUT ÉTAPE 12]
+    bouton.textContent = "Stock atteint"; // [AJOUT ÉTAPE 12]
+    bouton.disabled = true; // [AJOUT ÉTAPE 12]
   } else {
+    // [AJOUT ÉTAPE 12] Texte dynamique selon le stock restant
+    stockInfo.textContent = reste <= 3? `Plus que ${reste} disponible(s)`: `En stock : ${reste}`; 
+    // [AJOUT ÉTAPE 12]
     bouton.textContent = "Ajouter au panier";
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier, produit);
       afficherPanier();
+      afficherCatalogue(); // [AJOUT ÉTAPE 12] Réaffiche les cartes pour mettre à jour le stock restant
     });
   }
 
-  carte.append(titre, prix, bouton);
+  carte.append(titre, prix, stockInfo, bouton); // [AJOUT ÉTAPE 12] Ajout de stockInfo dans la carte
   return carte;
 }
 
