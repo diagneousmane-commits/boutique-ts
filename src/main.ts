@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier, quantiteDans } from "./panier.ts";
+import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier, quantiteDans, changerQuantite } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -91,7 +91,31 @@ function afficherCatalogue(): void {
 // 4. Le panier
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
-  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+
+  const boutonMoins = document.createElement("button");
+  boutonMoins.type = "button";
+  boutonMoins.textContent = "-";
+  boutonMoins.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, -1);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  const quantiteTexte = document.createElement("span");
+  quantiteTexte.textContent = String(ligne.quantite);
+
+  const boutonPlus = document.createElement("button");
+  boutonPlus.type = "button";
+  boutonPlus.textContent = "+";
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
+  boutonPlus.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, 1);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  const libelle = document.createElement("span");
+  libelle.textContent = ` ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
 
   const retirer = document.createElement("button");
   retirer.type = "button";
@@ -99,11 +123,13 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   retirer.addEventListener("click", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
+    afficherCatalogue();
   });
 
-  li.append(retirer);
+  li.append(boutonMoins, quantiteTexte, boutonPlus, libelle, retirer);
   return li;
 }
+ 
 // Éléments du panier
 const messagePanierVide = trouver<HTMLParagraphElement>(
   "#message-panier-vide"
