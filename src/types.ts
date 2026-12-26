@@ -12,3 +12,6 @@ export type LignePanier = {
   produit: Produit;
   quantite: number;
 };
+
+// Trier le catalogue
+export type Tri = "aucun" | "prix-croissant" | "prix-decroissant" | "nom" ;
