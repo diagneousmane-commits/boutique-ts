@@ -38,8 +38,18 @@
         <h2>Mon panier</h2>
         <p id="message-panier-vide">Votre panier est vide.</p>
         <ul id="lignes-panier"></ul>
-        <p class="total">Total : <strong id="total">0 F CFA</strong></p>
         <button id="vider-panier" type="button" disabled>Vider le panier</button>
+        <!-- // Ajouter du Formulaire pour le code promo et la livraison -->
+        <form id="form-promo">
+          <label for="code-promo">Code promo :</label>
+          <input type="text" id="code-promo" placeholder="ENTRER LE CODE PROMO" />
+          <button type="submit">Appliquer</button>
+        </form>
+        <p id="message-promo"></p>
+        <p>Sous-total : <strong id="sous-total">0 F CFA</strong></p>
+        <p>Remise : <strong id="remise">0 F CFA</strong></p>
+        <p>Livraison : <strong id="livraison">Offerte</strong></p>
+        <p class="total">Total  : <strong id="total">0 F CFA</strong></p>
       </aside>
     </main>
 

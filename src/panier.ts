@@ -1,4 +1,4 @@
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Resume } from "./types.ts";
 
 
 // Modification du fonction ajouter au panier
@@ -47,4 +47,25 @@ export function changerQuantite(panier: LignePanier[],idProduit: number,ecart: n
       return { ...ligne, quantite: nouvelleQuantite };
     })
     .filter((ligne) => ligne.quantite > 0);
+}
+// Ajout de la fonction de l'etape 15
+export const CODE_PROMO = "TERANGA10";
+export const TAUX_REMISE = 0.1; // 10%
+export const SEUIL_LIVRAISON = 30000; // 30 000 CFA
+export const FRAIS_LIVRAISON = 2000; // 2 000 CFA
+
+export function codeValide(code: string): boolean {
+  return code.trim().toUpperCase() === CODE_PROMO;
+}
+
+export function resumeCommande(panier: LignePanier[], code: string): Resume {
+  const sousTotal = totalPanier(panier);
+  if (sousTotal === 0) {
+    return { sousTotal: 0, remise: 0, livraison: 0, total: 0 };
+  }
+  const remise = codeValide(code) ? Math.round(sousTotal * TAUX_REMISE) : 0;
+  const apresRemise = sousTotal - remise;
+  const livraison = apresRemise >= SEUIL_LIVRAISON ? 0 : FRAIS_LIVRAISON;
+  const total = apresRemise + livraison;
+  return { sousTotal, remise, livraison, total };
 }

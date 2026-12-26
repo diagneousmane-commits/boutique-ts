@@ -15,3 +15,12 @@ export type LignePanier = {
 
 // Trier le catalogue
 export type Tri = "aucun" | "prix-croissant" | "prix-decroissant" | "nom" ;
+
+// Livraison et code promo
+export type Resume = { 
+  sousTotal: number;
+  remise: number;
+  livraison: number;
+  total: number;
+
+}
