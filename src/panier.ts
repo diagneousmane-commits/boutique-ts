@@ -69,3 +69,5 @@ export function resumeCommande(panier: LignePanier[], code: string): Resume {
   const total = apresRemise + livraison;
   return { sousTotal, remise, livraison, total };
 }
+
+//  garder le panier après rechargement
